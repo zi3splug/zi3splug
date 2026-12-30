@@ -97,5 +97,5 @@ const cleanPreview=preview;preview=async f=>{const b=await(await cleanPreview(f)
 async function load(){me=(await db.auth.getSession()).data.session?.user||null;prof=me&&await q(db.from('profiles').select('*').eq('id',me.id).single());$('#top').innerHTML=`<a href="#producers">Producers</a>${me?'<a href="#chat">Chat</a><a href="#me">Profile</a>':'<a href="#login">Log in</a>'}`}
 db.auth.onAuthStateChange(e=>{if(e=='PASSWORD_RECOVERY')location.hash='reset';if(e=='SIGNED_OUT')load().then(()=>location.hash='home')});
 db.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>{if(location.hash.startsWith('#chat/')&&$('#send'))route();else if(location.hash=='#chat')route()}).subscribe();
-onhashchange=route;load().then(route);
+preview=async f=>{const r=22050,res=await fetch('tag-8cb2dd11.mp3');if(!res.ok){alert('Tag file missing');throw 0}const o=new OfflineAudioContext(1,1,r),t=(await o.decodeAudioData(await res.arrayBuffer())).getChannelData(0),b=await(await cleanPreview(f)).arrayBuffer(),v=new DataView(b),n=(b.byteLength-44)/2;for(let s=r;s<n;s+=r*6)for(let i=0;i<t.length&&s+i<n;i++){const x=v.getInt16(44+(s+i)*2,true)*.6+t[i]*30000;v.setInt16(44+(s+i)*2,Math.max(-32768,Math.min(32767,x)),true)}return new File([b],'preview.wav',{type:'audio/wav'})};onhashchange=route;load().then(route);
 </script></body></html>
